@@ -366,9 +366,9 @@ variable "target_group_stickiness" {
 
 variable "tmpfs_mounts" {
   type = list(object({
-    containerPath = string
-    mountOptions  = optional(list(string))
-    size          = number
+    container_path = string
+    mount_options  = optional(list(string))
+    size           = number
   }))
   default     = []
   nullable    = false
@@ -377,6 +377,16 @@ variable "tmpfs_mounts" {
   validation {
     condition     = length(var.tmpfs_mounts) == 0 || var.operating_system_family == "LINUX"
     error_message = "tmpfs_mounts is only supported when operating_system_family is \"LINUX\"."
+  }
+
+  validation {
+    condition     = alltrue([for mount in var.tmpfs_mounts : startswith(mount.container_path, "/")])
+    error_message = "Each tmpfs_mounts container_path must be an absolute path."
+  }
+
+  validation {
+    condition     = alltrue([for mount in var.tmpfs_mounts : mount.size > 0 && floor(mount.size) == mount.size])
+    error_message = "Each tmpfs_mounts size must be a whole number of MiB greater than 0."
   }
 }
 

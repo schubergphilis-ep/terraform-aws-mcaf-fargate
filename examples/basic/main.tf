@@ -37,12 +37,4 @@ module "pets" {
   protocol                 = "HTTP"
   role_policy              = data.aws_iam_policy_document.task_execution_role.json
   vpc_id                   = module.vpc.id
-
-  # Writable temporary storage while the root filesystem stays read-only (Linux only)
-  tmpfs_mounts = [
-    {
-      containerPath = "/tmp"
-      size          = 128
-    }
-  ]
 }

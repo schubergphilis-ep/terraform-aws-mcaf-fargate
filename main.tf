@@ -29,6 +29,15 @@ locals {
     }
   ]
 
+  tmpfs = [
+    for mount in var.tmpfs_mounts :
+    {
+      containerPath = mount.container_path
+      mountOptions  = mount.mount_options
+      size          = mount.size
+    }
+  ]
+
   container_definition = {
     name                   = "app-${var.name}"
     command                = length(var.command) > 0 ? var.command : null
@@ -42,7 +51,7 @@ locals {
     readonlyRootFilesystem = var.readonly_root_filesystem
     mountPoints            = local.updated_mount_points
     workingDirectory       = var.working_directory
-    linuxParameters        = length(var.tmpfs_mounts) > 0 ? { tmpfs = var.tmpfs_mounts } : null
+    linuxParameters        = length(local.tmpfs) > 0 ? { tmpfs = local.tmpfs } : null
 
     logConfiguration = {
       logDriver = "awslogs"
