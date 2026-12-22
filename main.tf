@@ -42,6 +42,7 @@ locals {
     readonlyRootFilesystem = var.readonly_root_filesystem
     mountPoints            = local.updated_mount_points
     workingDirectory       = var.working_directory
+    linuxParameters        = length(var.tmpfs_mounts) > 0 ? { tmpfs = var.tmpfs_mounts } : null
 
     logConfiguration = {
       logDriver = "awslogs"

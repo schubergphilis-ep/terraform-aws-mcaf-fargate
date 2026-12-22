@@ -364,6 +364,22 @@ variable "target_group_stickiness" {
   description = "Whether to bind a client’s session to a specific instance within the target group"
 }
 
+variable "tmpfs_mounts" {
+  type = list(object({
+    containerPath = string
+    mountOptions  = optional(list(string))
+    size          = number
+  }))
+  default     = []
+  nullable    = false
+  description = "In-memory tmpfs mounts for the container, for example to provide writable temporary storage when readonly_root_filesystem is true. Only supported on Linux. size is in MiB and counts against the task memory"
+
+  validation {
+    condition     = length(var.tmpfs_mounts) == 0 || var.operating_system_family == "LINUX"
+    error_message = "tmpfs_mounts is only supported when operating_system_family is \"LINUX\"."
+  }
+}
+
 variable "vpc_id" {
   type        = string
   description = "AWS vpc id"
